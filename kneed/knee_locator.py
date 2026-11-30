@@ -365,7 +365,7 @@ class KneeLocator(object):
         xlabel: Optional[str] = None,
         ylabel: Optional[str] = None,
     ):
-        """Plot the normalized curve, the difference curve, and the knee.
+        """Plot the normalized curve, the difference curve, and the knee, if it exists.
 
         Parameters
         ----------
@@ -399,13 +399,14 @@ class KneeLocator(object):
             np.arange(self.y_difference.min(), self.y_normalized.max() + 0.1, 0.1)
         )
 
-        plt.vlines(
-            self.norm_knee,
-            plt.ylim()[0],
-            plt.ylim()[1],
-            linestyles="--",
-            label="knee/elbow",
-        )
+        if self.norm_knee is not None:
+            plt.vlines(
+                self.norm_knee,
+                plt.ylim()[0],
+                plt.ylim()[1],
+                linestyles="--",
+                label="knee/elbow",
+            )
         plt.legend(loc="best")
 
     def plot_knee(
@@ -441,9 +442,14 @@ class KneeLocator(object):
         if ylabel:
             plt.ylabel(ylabel)
         plt.plot(self.x, self.y, "b", label="data")
-        plt.vlines(
-            self.knee, plt.ylim()[0], plt.ylim()[1], linestyles="--", label="knee/elbow"
-        )
+        if self.knee is not None:
+            plt.vlines(
+                self.knee,
+                plt.ylim()[0],
+                plt.ylim()[1],
+                linestyles="--",
+                label="knee/elbow",
+            )
         plt.legend(loc="best")
 
     # Niceties for users working with elbows rather than knees

@@ -327,6 +327,42 @@ def test_plot_knee():
     assert num_figures_before < num_figures_after
 
 
+@pytest.mark.parametrize(
+    "plot_method, expected_labels",
+    [
+        ("plot_knee", ["data"]),
+        ("plot_knee_normalized", ["normalized curve", "difference curve"]),
+    ],
+)
+def test_plot_without_knee(plot_method, expected_labels):
+    x = np.arange(5)
+    kl = KneeLocator(x, x)
+    assert kl.knee is None
+
+    try:
+        getattr(kl, plot_method)()
+        ax = plt.gca()
+        assert [text.get_text() for text in ax.get_legend().get_texts()] == expected_labels
+        assert len(ax.collections) == 0
+    finally:
+        plt.close()
+
+
+def test_plot_knee_at_zero():
+    kl = KneeLocator([-1, 0, 1, 2, 3], [0, 4, 4.2, 4.4, 4.6])
+    assert kl.knee == 0
+
+    try:
+        kl.plot_knee()
+        ax = plt.gca()
+        marker, = ax.collections
+        segment, = marker.get_segments()
+        np.testing.assert_array_equal(segment[:, 0], [0, 0])
+        assert marker.get_label() == "knee/elbow"
+    finally:
+        plt.close()
+
+
 def test_logistic():
     y = np.array(
         [
