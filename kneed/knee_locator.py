@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 import numpy as np
 from scipy.signal import argrelextrema
 from typing import Tuple, Optional, Iterable
@@ -142,8 +144,9 @@ class KneeLocator(object):
         polynomial_degree: int = 7,
     ):
         # Step 0: Raw Input
-        self.x = np.array(x)
-        self.y = np.array(y)
+        # NumPy treats one-shot iterators as scalar objects unless materialized.
+        self.x = np.array(list(x) if isinstance(x, Iterator) else x)
+        self.y = np.array(list(y) if isinstance(y, Iterator) else y)
         if len(self.x) != len(self.y):
             raise ValueError("x and y must be the same length.")
         self.curve = curve
@@ -175,8 +178,8 @@ class KneeLocator(object):
         if interp_method == "interp1d":
             self.Ds_y = self.y.astype(float)
         elif interp_method == "polynomial":
-            p = np.poly1d(np.polyfit(x, y, self.polynomial_degree))
-            self.Ds_y = p(x)
+            p = np.poly1d(np.polyfit(self.x, self.y, self.polynomial_degree))
+            self.Ds_y = p(self.x)
         else:
             raise ValueError(
                 "{} is an invalid interp_method parameter, use either 'interp1d' or 'polynomial'".format(
