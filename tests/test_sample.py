@@ -611,3 +611,16 @@ def test_signed_int_x(dtype):
     kl = KneeLocator(x, y)
     assert kl.knee == KneeLocator(x.astype(float), y).knee
     assert kl.x_normalized.min() == 0 and kl.x_normalized.max() == 1
+
+
+@pytest.mark.parametrize("interp_method", ["interp1d", "polynomial"])
+def test_knee_locator_with_single_pass_iterators(interp_method):
+    x, y = dg.figure2()
+    expected = KneeLocator(x, y, interp_method=interp_method)
+
+    actual = KneeLocator(iter(x), (value for value in y), interp_method=interp_method)
+
+    assert expected.knee is not None
+    assert actual.knee == expected.knee
+    assert actual.knee_y == expected.knee_y
+    np.testing.assert_allclose(actual.Ds_y, expected.Ds_y)
